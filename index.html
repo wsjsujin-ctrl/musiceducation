@@ -1,0 +1,1374 @@
+<title>교육대학원 음악교육론 9장 손글씨 마인드맵</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Gowun Dodum', sans-serif;
+            background-color: #f7f4eb;
+            color: #292524;
+        }
+        .hand-title {
+            font-family: 'Nanum Pen Script', cursive;
+            letter-spacing: 0.02em;
+        }
+        /* 모눈종이/아이패드 노트 질감 배경 */
+        .mindmap-viewport {
+            overflow: auto;
+            background-color: #f7f4eb;
+            background-image:
+                linear-gradient(to right, rgba(168, 162, 158, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(168, 162, 158, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        /* 손그림 느낌의 자연스러운 비대칭 테두리 */
+        .sketch-center {
+            border-radius: 255px 25px 225px 25px / 25px 225px 25px 255px;
+            box-shadow: 4px 5px 0px rgba(41, 37, 36, 0.12);
+        }
+        .sketch-main {
+            border-radius: 18px 24px 16px 22px / 22px 16px 24px 18px;
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.08);
+        }
+        .sketch-sub {
+            border-radius: 14px 18px 13px 17px / 17px 13px 18px 14px;
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.05);
+        }
+        .sketch-leaf {
+            border-radius: 10px 14px 11px 13px / 13px 11px 14px 10px;
+        }
+        /* 형광펜 밑줄 효과 */
+        .highlighter {
+            background: linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(253, 224, 71, 0.45) 58%);
+            padding: 0 2px;
+        }
+        /* 노드 공통 스타일 */
+        .mm-node {
+            position: relative;
+            z-index: 10;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .mm-node:hover {
+            transform: scale(1.02) rotate(-0.3deg);
+            z-index: 20;
+        }
+        /* SVG 연결선 레이어 */
+        .mm-svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .mm-curve {
+            fill: none;
+            stroke-linecap: round;
+        }
+        /* 인쇄 시 가로 방향 최적화 */
+        @media print {
+            body {
+                background: #fffdf9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .mindmap-viewport {
+                overflow: visible !important;
+                background: #fffdf9 !important;
+                padding: 0 !important;
+            }
+            .mindmap-board {
+                box-shadow: none !important;
+                border: 2px solid #d6d3d1 !important;
+                page-break-after: always;
+                margin: 0 auto 20px auto !important;
+                zoom: 0.68;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 상단 컨트롤 바 -->
+    <header class="no-print bg-[#fffdf9] border-b border-stone-200 sticky top-0 z-50 shadow-xs">
+        <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-100 border-2 border-amber-400 text-amber-800 flex items-center justify-center shadow-xs">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="hand-title text-2xl sm:text-3xl font-bold text-stone-800 leading-none">음악교육론 9장 손글씨 마인드맵</h1>
+                    <p class="text-xs text-stone-500 mt-0.5">깔끔한 굿노트 필기 스타일 · 각 장 주제별 맞춤 일러스트 수록</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- 줌 컨트롤 -->
+                <div class="flex items-center bg-stone-100 border border-stone-200 rounded-xl p-1 text-xs font-bold text-stone-700">
+                    <button onclick="changeZoom(-0.1)" class="px-2.5 py-1 hover:bg-white rounded-lg transition">-</button>
+                    <span id="zoomLabel" class="px-2">100%</span>
+                    <button onclick="changeZoom(0.1)" class="px-2.5 py-1 hover:bg-white rounded-lg transition">+</button>
+                </div>
+
+                <button id="btnViewAll" onclick="toggleViewMode()" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-stone-100 border border-stone-200 text-stone-700 hover:bg-stone-200 transition">
+                    <span id="viewModeText">9장 전체 펼쳐보기</span>
+                </button>
+
+                <button id="btnDownloadPdf" onclick="downloadAllAsPDF()" class="px-4 py-2 text-xs font-bold rounded-xl bg-stone-800 text-amber-50 hover:bg-stone-700 shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span id="pdfBtnText">9장 전체 PDF 파일 저장</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 9장 시트 선택 탭 -->
+        <div class="max-w-[1600px] mx-auto px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto" id="tabBar"></div>
+    </header>
+
+    <!-- 마인드맵 캔버스 영역 -->
+    <main class="mindmap-viewport flex-1 p-4 sm:p-8" id="viewport">
+        <div id="mindmapContainer" class="space-y-12 origin-top-left transition-transform duration-150"></div>
+    </main>
+
+    <script>
+        // 9장 각각의 주제에 딱 맞춘 감성 손그림 스타일 SVG 일러스트 + 핵심 마인드맵 데이터
+        const sheetsData = [
+            {
+                id: 1,
+                tab: "1장: 역사와 수업설계",
+                center: {
+                    title: "제1장. 음악교육 역사의 이해\n제6장. 음악수업의 설계",
+                    subtitle: "History & Instructional Design",
+                    // 1장 일러스트: 전통 현악기(거문고/가야금)와 서양 오선보의 만남
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <rect x="14" y="14" width="72" height="52" rx="10" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8" stroke-dasharray="3 2"/>
+                        <path d="M22 30H78M22 38H78M22 46H78M22 54H78" stroke="#92400E" stroke-width="1.2" stroke-linecap="round"/>
+                        <path d="M34 22V60M39 22V60M44 22V60" stroke="#B45309" stroke-width="1.5"/>
+                        <circle cx="62" cy="48" r="5" fill="#EA580C"/>
+                        <path d="M67 48V26L77 23V30L67 33" stroke="#EA580C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "한국 음악교육사",
+                        color: "#f59e0b", bg: "#fef3c7", border: "#fbbf24",
+                        children: [
+                            {
+                                title: "고대·삼국시대",
+                                leaves: [
+                                    "제천의식(부여·고구려·마한): 공동체 구전 전승",
+                                    "왕산악(고구려 거문고) · 미마지(백제 기악무 전파)",
+                                    "우륵(재능별 맞춤 지도) · 신라 음성서(651년 왕립기관)"
+                                ]
+                            },
+                            {
+                                title: "고려·조선시대",
+                                leaves: [
+                                    "궁중기관: 고려 대약서·관현방 → 조선 장악원",
+                                    "민간 전승: 민요(집단 구전) · 판소리/산조(1:1 도제식)",
+                                    "구전심수 4단계: 모방 → 암기 → 현장경험 → 창조적 재해석"
+                                ]
+                            },
+                            {
+                                title: "개화기·일제강점기",
+                                leaves: [
+                                    "1880년대 기독교 사립학교 창가·찬송가 유입",
+                                    "1922년 필수화 후 황국신민화(요나누끼·일본어 강요)",
+                                    "동요 운동: 윤극영('반달')·홍난파의 우리말 정서 보급"
+                                ]
+                            },
+                            {
+                                title: "해방 이후~현대 동향",
+                                leaves: [
+                                    "50~60년대 대용교구·기초기능 → 70년대 이강숙 이론 도입",
+                                    "80~90년대 심미·실행·다문화 → 현대 인성·STEAM·실음 조화"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "유럽 음악교육사",
+                        color: "#0ea5e9", bg: "#e0f2fe", border: "#38bdf8",
+                        children: [
+                            {
+                                title: "고대 그리스·로마",
+                                leaves: [
+                                    "3대 필수교과(수사학·체육·음악), 아폴론 vs 디오니소스",
+                                    "피타고라스(수리 비례) · 플라톤(도덕성) · 아리스토텔레스(여가)"
+                                ]
+                            },
+                            {
+                                title: "중세·르네상스",
+                                leaves: [
+                                    "보에티우스(4과목) · 스콜라 칸토룸 · 귀도 다레초(계명창·4선보)",
+                                    "인쇄술 발명 · 루터 종교개혁(자국어 성가) · 라틴어 학교"
+                                ]
+                            },
+                            {
+                                title: "17~19세기 근대",
+                                leaves: [
+                                    "코메니우스(실기·이론) · 루소(아동중심) · 페스탈로치(빈곤층 가창)",
+                                    "19세기 음악 고유가치 확립 · 전문교사 양성 · 토마직 보편화 선언"
+                                ]
+                            },
+                            {
+                                title: "20세기~현대",
+                                leaves: [
+                                    "신인문주의 → 종전 후 자아실현·교수법(오르프·달크로즈·코다이)",
+                                    "국가 성취기준 + 지역 자치, EU 이후 융합 및 이원화 시스템"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "미국 음악교육사",
+                        color: "#f43f5e", bg: "#ffe4e6", border: "#fb7185",
+                        children: [
+                            {
+                                title: "17~19세기 공교육 도입",
+                                leaves: [
+                                    "식민지 북부(시편가창) vs 남부(도제) → 18C 노래학교·빌링스",
+                                    "1838 보스턴 공교육 채택(로웰 메이슨) · 루터 메이슨 vs 홀트"
+                                ]
+                            },
+                            {
+                                title: "20세기 초기·중기",
+                                leaves: [
+                                    "관악밴드·오케스트라 확장 · 클라크(감상) · MENC 출범",
+                                    "1957 스푸트니크 반격: YCP·CMP·예일·탱글우드·MMCP·심미철학"
+                                ]
+                            },
+                            {
+                                title: "20세기 후기",
+                                leaves: [
+                                    "마그넷 스쿨 예술가치 입증 · 다문화 교육 · 가드너 다중지능",
+                                    "1990년대 국가 음악교육 기준(National Standards) 제정"
+                                ]
+                            },
+                            {
+                                title: "21세기 이후 현대",
+                                leaves: [
+                                    "엘리엇 실천주의 도전 → 리머 시너지즘(내재적+지시적 통합)",
+                                    "2014 NAfME 핵심음악기준 · 다양성·특수아동 접근성·교사 전문성"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "음악수업의 설계 (6장)",
+                        color: "#10b981", bg: "#d1fae5", border: "#34d399",
+                        children: [
+                            {
+                                title: "체계적 3단계 접근",
+                                leaves: [
+                                    "국가수준(앞뒤 학년 연계) → 학교수준(지역·여건 재구성) → 단위수업"
+                                ]
+                            },
+                            {
+                                title: "설계의 8가지 원리",
+                                leaves: [
+                                    "현수준 출발 · 핵심개념(2~3개) · 행동목표 · 일반성/특수성 재구성",
+                                    "실제 음악경험 우선 · 교수법 선택 · 학습자료 엄선 · 시간 일관성"
+                                ]
+                            },
+                            {
+                                title: "7단계 절차 & 모형",
+                                leaves: [
+                                    "목적→목표→전략→자료→평가도구→실행(유연성)→반성(수업공개)",
+                                    "레이저 & 딕 모형: 요구분석·목표→수행목표→형성/총괄평가 환류"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 2,
+                tab: "2장(1~3절): 철학·예악·사조",
+                center: {
+                    title: "제2장. 음악교육철학의 이해\n(1~3절: 중요성·예악·사조)",
+                    subtitle: "Philosophy & Ye-Ak Thought",
+                    // 2장 일러스트: 유가의 예악(편종/편경)과 조화의 천칭
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <path d="M24 22H76M30 22V64M70 22V64" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M38 22V32M50 22V30M62 22V32" stroke="#D97706" stroke-width="1.5"/>
+                        <path d="M33 32H43L45 46H31L33 32Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+                        <path d="M45 30H55L57 44H43L45 30Z" fill="#DDD6FE" stroke="#6D28D9" stroke-width="1.8"/>
+                        <path d="M57 32H67L69 46H55L57 32Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.8"/>
+                        <path d="M25 64H75" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1절. 음악교육 철학의 중요성",
+                        color: "#8b5cf6", bg: "#ede9fe", border: "#a78bfa",
+                        children: [
+                            {
+                                title: "1) 인간 본성 & 2) 창의성",
+                                leaves: [
+                                    "예술적 실존 본성 · 가드너 '음악적 지능' 균형 · 전인적 성장",
+                                    "학생 수준에서 언제든 창의적 시도가 가능한 '열린 공간' 역할"
+                                ]
+                            },
+                            {
+                                title: "3) 생활 속 여가 & 4) 문화유산",
+                                leaves: [
+                                    "삶 속 음악 기능 습득 → 평생 음악 중심 여가 향유",
+                                    "역사적 문화유산(국악) 계승 및 대중의 감상을 통한 문화 정착"
+                                ]
+                            },
+                            {
+                                title: "5) 철학의 토대 역할",
+                                leaves: [
+                                    "교사의 견고한 신념 → 일관된 목표·내용 선별 및 사회적 설득력(리머)"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "2절. 예악사상과 음악교육",
+                        color: "#f59e0b", bg: "#fef3c7", border: "#fbbf24",
+                        children: [
+                            {
+                                title: "예악(禮樂)의 상보적 의미",
+                                leaves: [
+                                    "예(禮: 변별·도덕질서) + 악(樂: 통합·감정조화) → 우주 원리 '리(理)' 실현"
+                                ]
+                            },
+                            {
+                                title: "악의 형성 원리와 덕음",
+                                leaves: [
+                                    "「악기」: 마음(감응)→정→성→음→악 / 인격 담긴 '덕음' & 공자 '진선진미'"
+                                ]
+                            },
+                            {
+                                title: "작용원리와 현대적 재해석",
+                                leaves: [
+                                    "도덕(중용·순화) · 사회(순자 감화인심·이풍속) · 정치(정도전 악장)",
+                                    "신분·정악 편중 한계 극복 → 인격수양·질적기준·전통음악 이해 계승"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "3절. 교육철학과 음악교육 (I~III)",
+                        color: "#0284c7", bg: "#e0f2fe", border: "#38bdf8",
+                        children: [
+                            {
+                                title: "I. 자연주의 (루소)",
+                                leaves: [
+                                    "'자연이 곧 실체' · 감각적 직접경험 · 성장단계·실제 필요·자발적 학습"
+                                ]
+                            },
+                            {
+                                title: "II. 이상주의 (플라톤)",
+                                leaves: [
+                                    "영원한 진리는 정신·관념 속 존재(동굴 비유) · 교사 모범과 철저한 훈련"
+                                ]
+                            },
+                            {
+                                title: "III. 실재론",
+                                leaves: [
+                                    "객관적·체계적 음악 질서를 이성으로 탐구 (관념 속 이상 vs 객관적 질서)"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "3절. 교육철학과 음악교육 (IV~VI)",
+                        color: "#0d9488", bg: "#ccfbf1", border: "#2dd4bf",
+                        children: [
+                            {
+                                title: "IV. 프래그머티즘 (듀이)",
+                                leaves: [
+                                    "경험 속 유용성 검증 · 일상 문제해결 · 실용성 및 학생 현재 흥미 중시"
+                                ]
+                            },
+                            {
+                                title: "V. 포스트모더니즘",
+                                leaves: [
+                                    "보편성·서양고전 절대주의 해체 · 종족/현대음악·개성·실험적 수업 장려"
+                                ]
+                            },
+                            {
+                                title: "VI. 다문화주의",
+                                leaves: [
+                                    "유럽 중심 탈피 · 모든 문화 동등 존중 · 비서구 및 한국 고유음악 심화 이해"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 3,
+                tab: "2장(4~6절): 미학·리머·엘리엇",
+                center: {
+                    title: "제2장. 음악교육철학의 이해\n(4~6절: 미학·리머·엘리엇)",
+                    subtitle: "Aesthetic vs. Praxial",
+                    // 3장 일러스트: 감상자의 내면적 느낌(하트·음표)과 실천적 연주 손길
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <circle cx="40" cy="40" r="22" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.8"/>
+                        <circle cx="60" cy="40" r="22" fill="#E0E7FF" fill-opacity="0.75" stroke="#4F46E5" stroke-width="1.8"/>
+                        <path d="M50 34C48 30 42 30 42 35C42 40 50 46 50 46C50 46 58 40 58 35C58 30 52 30 50 34Z" fill="#F43F5E"/>
+                        <path d="M64 28V44M64 28L71 26" stroke="#4338CA" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="61" cy="44" r="3" fill="#4338CA"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "4절. 미학적 관점과 음악교육",
+                        color: "#d97706", bg: "#fef3c7", border: "#fbbf24",
+                        children: [
+                            {
+                                title: "3대 미학적 관점 비교",
+                                leaves: [
+                                    "① 관련주의: 음악 밖 메시지·지시 대상 강조 (도구화 한계)",
+                                    "② 형식주의: 음악 자체 내적 구조·형식 중시 (엘리트주의 비판)",
+                                    "③ 절대표현주의: 예술적 형식 속 비언어적 '느낌의 세계' 직관"
+                                ]
+                            },
+                            {
+                                title: "절대표현주의 교사의 역할",
+                                leaves: [
+                                    "가치 있고 흥미로운 음악 제시 · 스스로 느끼는 통찰력 및 심미적 태도 함양"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "5절. 베넷 리머의 음악교육 철학",
+                        color: "#7c3aed", bg: "#ede9fe", border: "#a78bfa",
+                        children: [
+                            {
+                                title: "철학 전개와 심미적 행동",
+                                leaves: [
+                                    "70년대 심미적 철학 → 90년대 실천주의 도전 → 2003년 '시너지스틱' 확장",
+                                    "7대 심미적 행동: 목표(지각·반응), 수단(창작·개념·분석·평가), 수반(가치화)"
+                                ]
+                            },
+                            {
+                                title: "경험 중심 철학 확장",
+                                leaves: [
+                                    "4가지 앎: Knowing within(핵심) · how · about · why",
+                                    "4차원(느낌·창의·의미·맥락) · 3수준(보편·문화·개별) · 음악가/감상자 균형"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "6절. 실천주의 철학 (개념·인간)",
+                        color: "#e11d48", bg: "#ffe4e6", border: "#fb7185",
+                        children: [
+                            {
+                                title: "등장 배경과 맥락성",
+                                leaves: [
+                                    "「Music Matters」(1995/2015): 작품 객체화 비판 → 행동으로서의 '음악하기(musicing)'",
+                                    "사회·역사·문화·윤리 맥락 속 음악행자(musicer)와 청자(listener) 상호작용"
+                                ]
+                            },
+                            {
+                                title: "인간다움 & 산출물 9차원",
+                                leaves: [
+                                    "몸-뇌-마음(BBM)과 세계환경맥락(WECs)의 체화·실연 → '인간다움' 발달",
+                                    "투리노 4분류(참여·공연·실황·스튜디오) & 음악적 산출물 9가지 차원"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "6절. 실천주의 철학 (이해·교육)",
+                        color: "#4f46e5", bg: "#e0e7ff", border: "#818cf8",
+                        children: [
+                            {
+                                title: "음악적 이해 (16가지 MTKs)",
+                                leaves: [
+                                    "음악가(8) + 감상자(8): 과정·언어·경험·직관·상황·감식·윤리·통제적 사고"
+                                ]
+                            },
+                            {
+                                title: "교육과정 7요소 & 실천 지향",
+                                leaves: [
+                                    "프로네시스(실천적 지혜) 결합 · 궁극적 행복 '에우다이모니아' 추구",
+                                    "7요소(목적·지식·학습자·과정·교사·코칭평가·맥락) · 삶의 의미 회복 교과"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 4,
+                tab: "3장: 음악교육심리의 기초",
+                center: {
+                    title: "제3장. 음악교육심리의 기초\n(학습이론·음악심리·발달이론)",
+                    subtitle: "Music Psychology & Audiation",
+                    // 4장 일러스트: 내적 청지각(오디에이션) 두뇌와 울림 파동
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <path d="M35 54C27 54 22 48 22 41C22 36 25 32 29 30C29 22 36 16 45 16C52 16 58 20 60 26C66 27 71 32 71 39C71 47 65 54 57 54H35Z" fill="#CCFBF1" stroke="#0D9488" stroke-width="2"/>
+                        <path d="M44 43V27L54 24V30L44 33" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="41" cy="43" r="3.5" fill="#0F766E"/>
+                        <path d="M76 32C79 35 79 42 76 45M81 28C86 33 86 44 81 49" stroke="#14B8A6" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1. 학습이론과 음악교육",
+                        color: "#0d9488", bg: "#ccfbf1", border: "#2dd4bf",
+                        children: [
+                            {
+                                title: "행동주의 (S-R 결합)",
+                                leaves: [
+                                    "파블로프(고전적) · 손다이크(시행착오 3법칙) · 스키너(조작적·강화) · 반두라(관찰4단계)",
+                                    "적용: 환경 계획, 음악 자체를 강화물로 활용, 목표 명료화, 교사 모델링"
+                                ]
+                            },
+                            {
+                                title: "인지주의 & 정보처리",
+                                leaves: [
+                                    "게슈탈트(그루핑 5원리) · 피아제(동화·조절) · 브루너(나선형) · 비고츠키(ZPD·비계)",
+                                    "정보처리: 감각기억 → 단기기억(시연·청킹) → 장기기억 & 메타인지 조절"
+                                ]
+                            },
+                            {
+                                title: "인본주의 & 신경생리학",
+                                leaves: [
+                                    "매슬로(욕구 5단계·자아실현) · 로저스(자아상 일치·개별화 교육)",
+                                    "3체계: 근육체계 · 뇌신경체계(좌/우반구·자동화) · 감각체계(Kohut 소리심상)"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "2. 음악심리학의 이론",
+                        color: "#0284c7", bg: "#e0f2fe", border: "#38bdf8",
+                        children: [
+                            {
+                                title: "음악적 지각과 기억",
+                                leaves: [
+                                    "세라핀(장결정·연쇄·비연쇄) & 슬로보다(기억·분류기능[grouping])",
+                                    "기억 유형(청각·시각·운동적 기억) 및 머릿속 연습(Mental Rehearsal)"
+                                ]
+                            },
+                            {
+                                title: "음악성 & 창의성 모델",
+                                leaves: [
+                                    "시쇼어(요소주의) vs 윙(전체주의) vs 고든(중간) / 타일러 창의성 5단계",
+                                    "웹스터 창의적 음악사고: 산출의도 → 확산/수렴 사고 → 실현기능·조건 → 산출물"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "3. 음악교육심리 발달이론",
+                        color: "#4f46e5", bg: "#e0e7ff", border: "#818cf8",
+                        children: [
+                            {
+                                title: "피아제 & 가드너 단계",
+                                leaves: [
+                                    "피아제: 감각운동기 → 전조작기 → 구체적 조작기 → 형식적 조작기",
+                                    "가드너 상징발달: 전관습적(0~2세) → 관습적(2~13세) → 후관습적(13세~)"
+                                ]
+                            },
+                            {
+                                title: "스완익·틸만 & 하그리브스",
+                                leaves: [
+                                    "스완익·틸만(나선형): 숙달(재료) → 모방(표현) → 상상(형식) → 상위인지(가치)",
+                                    "하그리브스: 감각운동적 → 비유적 → 도식적 → 체계적 → 전문적 단계"
+                                ]
+                            },
+                            {
+                                title: "고든(Gordon) 음악학습이론",
+                                leaves: [
+                                    "발달적 적성(9세 이전 결정적) & 오디에이션(내적 청지각·조작 8유형·6단계)",
+                                    "2대 학습위계: 변별학습(5소단계) → 추론학습(일반화·창작/즉흥·이론)"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 5,
+                tab: "4장: 음악과 교육과정",
+                center: {
+                    title: "제4장. 음악과 교육과정의 이해\n(개발 원리·2022 개정·변천사)",
+                    subtitle: "2022 Revised Music Curriculum",
+                    // 5장 일러스트: 펼쳐진 교육과정 설계도와 연주·감상·창작 나침반
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <path d="M20 22C32 20 44 23 50 28C56 23 68 20 80 22V60C68 58 56 61 50 66C44 61 32 58 20 60V22Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M50 28V66" stroke="#2563EB" stroke-width="1.8"/>
+                        <path d="M27 33H43M27 41H43M27 49H38" stroke="#1D4ED8" stroke-width="1.6" stroke-linecap="round"/>
+                        <circle cx="65" cy="42" r="8" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.6"/>
+                        <path d="M65 37V42L68 44" stroke="#CA8A04" stroke-width="1.6" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1. 교육과정의 개발 원리",
+                        color: "#2563eb", bg: "#dbeafe", border: "#60a5fa",
+                        children: [
+                            {
+                                title: "개념과 개발 핵심 5요소",
+                                leaves: [
+                                    "Currere(경주로/경주 자체) · 목표→내용선정→내용조직→교수학습→평가 순환"
+                                ]
+                            },
+                            {
+                                title: "선정 5기준 & 조직 4원칙",
+                                leaves: [
+                                    "선정: 타당성·유용성·학습가능성·내/외적 관련성·발달 고려",
+                                    "조직: 종적 조직(계열성·계속성) + 횡적 조직(범위[Scope]·통합성)"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "2. 2022 개정 교육과정 구성",
+                        color: "#4f46e5", bg: "#e0e7ff", border: "#818cf8",
+                        children: [
+                            {
+                                title: "총론 비전 & 5대 교과 역량",
+                                leaves: [
+                                    "포용성·창의성 갖춘 주도적 인간 / 감성·창의성·자기주도성·공동체·소통"
+                                ]
+                            },
+                            {
+                                title: "내용 체계표 & 음악요소 개념표",
+                                leaves: [
+                                    "3영역(연주·감상·창작) × 3범주(지식·이해 / 과정·기능 / 가치·태도)",
+                                    "음악요소·개념체계표 독립 제시(이론 분리 한계 보완) & 성취기준"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "2. 2022 개정 교수학습·평가",
+                        color: "#0891b2", bg: "#cffafe", border: "#22d3ee",
+                        children: [
+                            {
+                                title: "교수·학습 방향(9) & 방법(7)",
+                                leaves: [
+                                    "5대 역량·실생활 연계·개별화 맞춤(다문화/특수)·디지털 연속성·타교과 융합",
+                                    "프로젝트·거꾸로 학습, 가상악기·실감형 콘텐츠, 초등 긍정적 기초 경험"
+                                ]
+                            },
+                            {
+                                title: "평가 방향(7) & 방법(5)",
+                                leaves: [
+                                    "과정 중심 상시평가 · 3범주 통합 · 학습자 자기성찰 · 디지털 결과물 환류",
+                                    "실기·서논술·포트폴리오·프로젝트·온라인 평가 및 구체적 성장 피드백"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "3. 음악과 교육과정 변천사",
+                        color: "#475569", bg: "#f1f5f9", border: "#94a3b8",
+                        children: [
+                            {
+                                title: "요목기 ~ 제7차 교육과정",
+                                leaves: [
+                                    "요목기(가창위주) → 1·2차(진보주의) → 3차(학문중심) → 4차(인간·MMCP)",
+                                    "5차(적정화) → 6차(전통음악·성격신설) → 7차(구성주의·수행평가 도입)"
+                                ]
+                            },
+                            {
+                                title: "2007 개정 ~ 2022 개정",
+                                leaves: [
+                                    "2007('생활화' 신설) → 2009(학년군제) → 2015(6대역량) → 2022(핵심아이디어·5대역량)"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 6,
+                tab: "5장(1·2절): 달크로즈·코다이",
+                center: {
+                    title: "제5장. 음악 교수법의 이해 (I)\n(달크로즈 · 코다이)",
+                    subtitle: "Dalcroze & Kodály Methods",
+                    // 6장 일러스트: 신체 율동(유리드믹스)과 코다이 손기호
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <circle cx="34" cy="22" r="5" fill="#FDE68A" stroke="#D97706" stroke-width="1.8"/>
+                        <path d="M34 27V44M34 33L22 26M34 33L46 27M34 44L25 60M34 44L44 58" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M60 44C60 36 65 32 72 32C78 32 82 36 82 42C82 49 76 54 68 54H62C60 54 60 50 60 44Z" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.8"/>
+                        <path d="M64 34V25M69 32V23M74 33V25" stroke="#E11D48" stroke-width="2" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1. 달크로즈 교수법 (원리·방법)",
+                        color: "#d97706", bg: "#fef3c7", border: "#fbbf24",
+                        children: [
+                            {
+                                title: "철학 & 영향 인물 4인",
+                                leaves: [
+                                    "운동감각적 지각(Kinesthetic sense) 기반 신체-정신 상호작용 및 전인적 음악성",
+                                    "영향 4인: 루시(프레이징) · 이자이(즉흥) · 아피아(리듬공간) · 클라파레드(생리심리)"
+                                ]
+                            },
+                            {
+                                title: "유리드믹스 (Eurhythmics)",
+                                leaves: [
+                                    "신체를 악기로 시각화 · 호흡(Urrhythmus) & 한 마디(아나크루시스-크루시스-메타크루시스)",
+                                    "4대 훈련: 따라하기 · 빠른 반응(hopp) · 메아리 모방 · 연속 모방"
+                                ]
+                            },
+                            {
+                                title: "솔페지 & 즉흥연주",
+                                leaves: [
+                                    "고정도법(Fixed-do)과 신체감각 연계, 내청(Inner Hearing) 훈련",
+                                    "목소리·신체에서 타악기·피아노로 확장하여 내면화된 사고 즉시 표현"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "2. 코다이 교수법 (사상·교재)",
+                        color: "#e11d48", bg: "#ffe4e6", border: "#fb7185",
+                        children: [
+                            {
+                                title: "5대 사상과 창조적 근원",
+                                leaves: [
+                                    "모든 사람의 음악 · 민요('음악적 모국어') · 숭고한 음악 · 민요 편곡 · 이동도법",
+                                    "근원 통합: 귀도 다레초(이동도) · 커원(손기호) · 슈베(리듬음절·날으는 음표)"
+                                ]
+                            },
+                            {
+                                title: "연습곡 & 3가지 기보",
+                                leaves: [
+                                    "「333 초급읽기」 · 「5음음계」 · 「비치니아 헝가리카」 · 「에피그램」(피아노 반주)",
+                                    "솔파 악보 · 받아쓰기 약식 기보 · 첫 음 계명 제시 5선 악보"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "2. 코다이 교수법 (지도 실제)",
+                        color: "#dc2626", bg: "#fee2e2", border: "#f87171",
+                        children: [
+                            {
+                                title: "리듬지도 & 손기호 3대 기능",
+                                leaves: [
+                                    "리듬음절(ta, ti-ti) · 카드 5단계 · 4분/8분음표 및 2/4박자 우선 지도",
+                                    "손기호: ① 음높이·반음('도시·파미' 후행) ② 양손 순정률 2성부 ③ 실음 전조"
+                                ]
+                            },
+                            {
+                                title: "시각교구 & 한국 수업모형",
+                                leaves: [
+                                    "날으는 음표 · 손가락 기호 · 음기둥 & 중성음 '루(loo)' 내청 훈련",
+                                    "가창 5단계: 가사이해 → 리듬읽기 → 가락(손기호) → 무반주 화음 → 읽고쓰기"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 7,
+                tab: "5장(3~5절): 오르프·CMLS·생성적",
+                center: {
+                    title: "제5장. 음악 교수법의 이해 (II)\n(오르프 · CMLS · 생성적 교수)",
+                    subtitle: "Orff · CMLS · Generative",
+                    // 7장 일러스트: 오르프 음판악기(실로폰)와 말렛(채)
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <rect x="20" y="24" width="10" height="34" rx="3" fill="#A7F3D0" stroke="#059669" stroke-width="1.8"/>
+                        <rect x="34" y="27" width="10" height="30" rx="3" fill="#6EE7B7" stroke="#059669" stroke-width="1.8"/>
+                        <rect x="48" y="30" width="10" height="26" rx="3" fill="#A7F3D0" stroke="#059669" stroke-width="1.8"/>
+                        <rect x="62" y="33" width="10" height="22" rx="3" fill="#6EE7B7" stroke="#059669" stroke-width="1.8"/>
+                        <path d="M26 16L45 36" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="46" cy="37" r="3.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+                        <path d="M78 18L59 38" stroke="#78350F" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="58" cy="39" r="3.5" fill="#F59E0B" stroke="#78350F" stroke-width="1.5"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1. 오르프 접근법 (원리·모형)",
+                        color: "#059669", bg: "#d1fae5", border: "#34d399",
+                        children: [
+                            {
+                                title: "원초적 음악 & 4대 매체",
+                                leaves: [
+                                    "언어·신체·음악 통합 원초적 음악(Elemental Music), 리듬 중심 아동 창의성 계발",
+                                    "4대 매체: ① 말(일상 언어리듬) ② 움직임 ③ 노래·오르프 타악기 ④ 듣기"
+                                ]
+                            },
+                            {
+                                title: "4대 학습요소 & 음악적 요소",
+                                leaves: [
+                                    "모방(Imitation) → 탐색(Exploration) → 독보·기보(Literacy) → 즉흥연주",
+                                    "오스티나토 · 보르둔(5도·옥타브) · 5음음계 / 기초→말리듬→모방→기악 전개"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "2. 통합적 음악학습단계 (CMLS)",
+                        color: "#0d9488", bg: "#ccfbf1", border: "#2dd4bf",
+                        children: [
+                            {
+                                title: "5가지 순환 학습 단계",
+                                leaves: [
+                                    "프로제스 개발(고든 이론 토대): ①적극적 감지 → ②내면화 → ③외면화 → ④기호화 → ⑤종합"
+                                ]
+                            },
+                            {
+                                title: "특징과 CMLS 교수 모형",
+                                leaves: [
+                                    "달크로즈·코다이·오르프 통합, 11단계 모듈형 적용, 모델-모방 접근 강조",
+                                    "목표설정 → 제재곡(짧은 패턴) → 가락/리듬꼴 추출 → CMLS 절차 → 평가"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "3. 생성적 음악 교수 이론",
+                        color: "#0891b2", bg: "#cffafe", border: "#22d3ee",
+                        children: [
+                            {
+                                title: "1) 작동적 양식 (Enactive)",
+                                leaves: [
+                                    "행동 기반 지식 구성: 신체 반응과 환경 탐색으로 규칙성 스키마 형성(관찰→모방→반복)"
+                                ]
+                            },
+                            {
+                                title: "2) 영상적 양식 (Iconic)",
+                                leaves: [
+                                    "시각 이미지 변환: 그림·도형·언어적 아이콘('길게~')으로 청각 이미지와 악보 연결"
+                                ]
+                            },
+                            {
+                                title: "3) 상징적 양식 & 인지과정",
+                                leaves: [
+                                    "기보·용어 등 추상 기호 처리 / 초급(기억·회상) → 중급(응용·전이) → 고급(분석·평가)"
+                                ]
+                            },
+                            {
+                                title: "구성주의 전략 & 계획안 5요소",
+                                leaves: [
+                                    "주입식 탈피 · 교사의 개방적 질문과 기다림으로 학습자 주도적 가설 검증 유도",
+                                    "계획안 5요소: Context(제재)·Content(요소)·Behavior(활동)·Mode(양식)·Strategy(전략)"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 8,
+                tab: "7장: 음악교육 평가의 이해",
+                center: {
+                    title: "제7장. 음악교육 평가의 이해\n(원리·행동유형·표준화·수행평가)",
+                    subtitle: "Music Assessment & Arts PROPEL",
+                    // 8장 일러스트: 포트폴리오 성찰 노트와 평가 체크리스트
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <rect x="26" y="14" width="48" height="54" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+                        <path d="M40 14V10H60V14" stroke="#6D28D9" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M35 28L39 32L46 24" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M51 28H65" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M35 41L39 45L46 37" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M51 41H65" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round"/>
+                        <path d="M35 54H63" stroke="#8B5CF6" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "1. 평가 원리 및 행동·검사유형",
+                        color: "#7c3aed", bg: "#ede9fe", border: "#a78bfa",
+                        children: [
+                            {
+                                title: "목적·원칙 및 6단계 절차",
+                                leaves: [
+                                    "본질적 목적(수업 개선) vs 수단적 기능 / 실제 소리 중심·3영역(인지/심동/정의) 균형",
+                                    "목표선정 → 영역설정 → 도구제작 → 실시 → 해석 → 환류(진단·성취평가 적용)"
+                                ]
+                            },
+                            {
+                                title: "11가지 행동 × 5대 검사유형",
+                                leaves: [
+                                    "존슨 & 헤스 행동분류 × 객관식·실물지필·실기·서구술·기보검사 최적 조합",
+                                    "청각·배경지식, 창작(수준별 조건 제시), 정서·독보·연주·신체표현·선호도 측정"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "2. 음악 표준화 검사",
+                        color: "#2563eb", bg: "#dbeafe", border: "#60a5fa",
+                        children: [
+                            {
+                                title: "음악적성검사 (잠재력)",
+                                leaves: [
+                                    "시쇼어(1919, 요소주의 변별) vs 윙(1961, 전체주의 음악 지각)",
+                                    "고든: MAP(프로파일), PMMA(초급)·IMMA(중급)·AMMA(고급 오디에이션 검사)"
+                                ]
+                            },
+                            {
+                                title: "음악성취검사 (습득 능력)",
+                                leaves: [
+                                    "콜웰(MAT, 음고·박자·화음·종지) & 고든의 아이오와(ITML, 6단계 독보·기보)",
+                                    "한국음악인지능력검사(최은식 외, 2012): 단일요소(조성·리듬)·복합요소(선율·구조)"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        title: "3. 음악과 수행평가의 이해",
+                        color: "#c026d3", bg: "#fae8ff", border: "#e879f9",
+                        children: [
+                            {
+                                title: "수행평가의 본질적 특징",
+                                leaves: [
+                                    "과정과 결과 동시 중시 · 학생 스스로 음악을 구성·실연하는 행위 기반 직접 평가"
+                                ]
+                            },
+                            {
+                                title: "포트폴리오 & 아츠 프로펠",
+                                leaves: [
+                                    "포트폴리오(브라운): 학습 역사와 실제 산출물 누적 자료집",
+                                    "아츠 프로펠: PROPEL(작품[Production]·인지[Perception]·반성[Reflection]) 도메인 프로젝트"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 9,
+                tab: "8·9장: 공학적 접근과 수업장학",
+                center: {
+                    title: "제8장. 음악교육의 공학적 접근\n제9장. 음악과 수업장학의 이해",
+                    subtitle: "Music Tech & Supervision",
+                    // 9장 일러스트: MIDI 디지털 음파 모니터와 교사 수업장학 돋보기
+                    icon: `<svg class="w-20 h-16 mx-auto mb-1.5" viewBox="0 0 100 80" fill="none">
+                        <rect x="18" y="18" width="54" height="38" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="2"/>
+                        <path d="M26 37H32L36 27L42 47L47 31L51 41L55 37H63" stroke="#0369A1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M36 62H54M45 56V62" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="71" cy="49" r="10" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+                        <path d="M78 56L85 63" stroke="#D97706" stroke-width="2.5" stroke-linecap="round"/>
+                    </svg>`
+                },
+                left: [
+                    {
+                        title: "음악교육의 공학적 접근 (8장)",
+                        color: "#0284c7", bg: "#e0f2fe", border: "#38bdf8",
+                        children: [
+                            {
+                                title: "테크놀로지 역사 & MIDI 원리",
+                                leaves: [
+                                    "축음기(1877) → 라디오·신시사이저 → MIDI(1983, 연주정보 수치화 통신) → 스마트폰·AI",
+                                    "청취 중심에서 정보의 저장·시각적 편집·즉시 공유로 음악 활동 확장"
+                                ]
+                            },
+                            {
+                                title: "디지털 음악 활동 8대 영역",
+                                leaves: [
+                                    "①소리합성 ②디지털작곡 ③사보(피날레) ④디지털음색(가상악기/MIDI건반)",
+                                    "⑤오디오편집(파형) ⑥기초음악성훈련(청음앱) ⑦자동반주생성 ⑧멀티미디어 전자책"
+                                ]
+                            },
+                            {
+                                title: "ICT 활용 음악수업 실제",
+                                leaves: [
+                                    "계획-수행-평가 3단계 & KERIS 8대 유형: 합주보완·즉흥반주·공동창작·미디파트감상"
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                right: [
+                    {
+                        title: "음악과 수업장학의 이해 (9장)",
+                        color: "#4f46e5", bg: "#e0e7ff", border: "#818cf8",
+                        children: [
+                            {
+                                title: "필요성(PCK)과 장학 유형",
+                                leaves: [
+                                    "슐만 PCK(교과내용+교수법) & 쇤 '행위 중의 반성' 기반 교사 전문성 신장",
+                                    "유형: 임상장학 · 동료장학(동료자문·동료코칭) · 자기장학 & 교육과정 협력체제"
+                                ]
+                            },
+                            {
+                                title: "장학 4단계 & 수업관찰 영역",
+                                leaves: [
+                                    "목표수립 → 관찰 전 협의(5대 내용) → 수업관찰·분석 → 관찰 후 협의",
+                                    "비언어적 교수행동(AMTB) 중요성 & 5대 평가영역(음악·교수능력·기술·인성·자료)"
+                                ]
+                            },
+                            {
+                                title: "국내외 교사기준 & 수업컨설팅",
+                                leaves: [
+                                    "해외: NBPTS(전문기준) · NASM/NCATE(양성인증) · edTPA(예비교사 수행평가)",
+                                    "한국 기준(24개 세부기준) & 컨설팅: 7대 원리(자율·수평·전문성) 및 준비-실행-평가 3단계"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        let activeSheetId = 1;
+        let showAllMode = false;
+        let currentZoom = 1.0;
+
+        function changeZoom(delta) {
+            currentZoom = Math.min(1.4, Math.max(0.6, +(currentZoom + delta).toFixed(1)));
+            document.getElementById('zoomLabel').textContent = `${Math.round(currentZoom * 100)}%`;
+            document.getElementById('mindmapContainer').style.transform = `scale(${currentZoom})`;
+        }
+
+        function renderTabs() {
+            const tabBar = document.getElementById('tabBar');
+            tabBar.innerHTML = sheetsData.map(s => {
+                const active = !showAllMode && s.id === activeSheetId;
+                return `
+                    <button onclick="selectSheet(${s.id})"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
+                            active ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }">
+                        [${s.id}/9] ${s.tab}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSheet(id) {
+            showAllMode = false;
+            activeSheetId = id;
+            document.getElementById('viewModeText').textContent = "9장 전체 펼쳐보기";
+            renderTabs();
+            renderMindmaps();
+        }
+
+        function toggleViewMode() {
+            showAllMode = !showAllMode;
+            document.getElementById('viewModeText').textContent = showAllMode ? "1장씩 집중해서 보기" : "9장 전체 펼쳐보기";
+            renderTabs();
+            renderMindmaps();
+        }
+
+        // 마인드맵 트리 HTML 생성
+        function renderMindmaps() {
+            const container = document.getElementById('mindmapContainer');
+            const targetSheets = showAllMode ? sheetsData : sheetsData.filter(s => s.id === activeSheetId);
+
+            container.innerHTML = targetSheets.map(sheet => `
+                <div class="mindmap-board relative bg-[#fffdf9] rounded-3xl border-2 border-stone-200 shadow-lg p-10 min-w-[1800px] w-fit mx-auto" id="board-${sheet.id}">
+                    <!-- SVG 베지어 곡선 연결선 레이어 -->
+                    <svg class="mm-svg-layer" id="svg-${sheet.id}"></svg>
+
+                    <!-- 우측 상단 시트 배지 -->
+                    <div class="absolute top-5 right-6 z-20 flex items-center gap-2">
+                        <span class="px-3.5 py-1 rounded-full bg-amber-50 text-stone-700 text-xs font-bold border border-amber-300 shadow-2xs">
+                            Sheet ${sheet.id} / 9 · ${sheet.tab}
+                        </span>
+                    </div>
+
+                    <!-- 좌 - 중앙 - 우 방사형 트리 플렉스 구조 -->
+                    <div class="flex items-center justify-center gap-24 relative z-10 py-6">
+                        
+                        <!-- 1. 좌측 가지 (대분류 -> 중분류 -> 말단 키워드) -->
+                        <div class="flex flex-col gap-10 items-end">
+                            ${sheet.left.map((mainBranch, mIdx) => `
+                                <div class="flex items-center gap-12">
+                                    <!-- 중분류 + 말단 가지 그룹 -->
+                                    <div class="flex flex-col gap-5 items-end">
+                                        ${mainBranch.children.map((subBranch, sIdx) => `
+                                            <div class="flex items-center gap-8">
+                                                <!-- 말단 리프 노드들 -->
+                                                <div class="flex flex-col gap-1.5 items-end">
+                                                    ${subBranch.leaves.map((leaf, lIdx) => `
+                                                        <div id="node-${sheet.id}-L-${mIdx}-${sIdx}-${lIdx}"
+                                                            class="mm-node sketch-leaf px-3.5 py-1.5 bg-[#fffdf9] border-[1.5px] text-[14px] text-stone-700 max-w-[420px] text-right leading-snug"
+                                                            style="border-color: ${mainBranch.border};">
+                                                            ${formatBold(leaf)}
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                                <!-- 중분류 노드 -->
+                                                <div id="node-${sheet.id}-L-${mIdx}-${sIdx}"
+                                                    class="mm-node sketch-sub px-4 py-2 text-[14px] font-bold whitespace-nowrap border-2"
+                                                    style="background-color: ${mainBranch.bg}; border-color: ${mainBranch.border}; color: #292524;">
+                                                    ${subBranch.title}
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <!-- 대분류 노드 -->
+                                    <div id="node-${sheet.id}-L-${mIdx}"
+                                        class="mm-node sketch-main hand-title px-6 py-2.5 text-white text-2xl font-bold whitespace-nowrap border-2 border-white/40"
+                                        style="background-color: ${mainBranch.color};">
+                                        ${mainBranch.title}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- 2. 중심 핵심 토픽 (Center Hub) -->
+                        <div id="center-${sheet.id}"
+                            class="mm-node sketch-center px-7 py-6 bg-[#fffdf9] border-[2.5px] border-stone-800 text-center min-w-[260px]">
+                            ${sheet.center.icon}
+                            <h2 class="hand-title text-[28px] font-bold text-stone-900 whitespace-pre-line leading-tight">
+                                ${sheet.center.title}
+                            </h2>
+                            <p class="text-[11px] text-stone-400 mt-1 tracking-wider uppercase">${sheet.center.subtitle}</p>
+                        </div>
+
+                        <!-- 3. 우측 가지 (대분류 -> 중분류 -> 말단 키워드) -->
+                        <div class="flex flex-col gap-10 items-start">
+                            ${sheet.right.map((mainBranch, mIdx) => `
+                                <div class="flex items-center gap-12">
+                                    <!-- 대분류 노드 -->
+                                    <div id="node-${sheet.id}-R-${mIdx}"
+                                        class="mm-node sketch-main hand-title px-6 py-2.5 text-white text-2xl font-bold whitespace-nowrap border-2 border-white/40"
+                                        style="background-color: ${mainBranch.color};">
+                                        ${mainBranch.title}
+                                    </div>
+                                    <!-- 중분류 + 말단 가지 그룹 -->
+                                    <div class="flex flex-col gap-5 items-start">
+                                        ${mainBranch.children.map((subBranch, sIdx) => `
+                                            <div class="flex items-center gap-8">
+                                                <!-- 중분류 노드 -->
+                                                <div id="node-${sheet.id}-R-${mIdx}-${sIdx}"
+                                                    class="mm-node sketch-sub px-4 py-2 text-[14px] font-bold whitespace-nowrap border-2"
+                                                    style="background-color: ${mainBranch.bg}; border-color: ${mainBranch.border}; color: #292524;">
+                                                    ${subBranch.title}
+                                                </div>
+                                                <!-- 말단 리프 노드들 -->
+                                                <div class="flex flex-col gap-1.5 items-start">
+                                                    ${subBranch.leaves.map((leaf, lIdx) => `
+                                                        <div id="node-${sheet.id}-R-${mIdx}-${sIdx}-${lIdx}"
+                                                            class="mm-node sketch-leaf px-3.5 py-1.5 bg-[#fffdf9] border-[1.5px] text-[14px] text-stone-700 max-w-[420px] text-left leading-snug"
+                                                            style="border-color: ${mainBranch.border};">
+                                                            ${formatBold(leaf)}
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                    </div>
+                </div>
+            `).join('');
+
+            // DOM 배치 후 정확한 좌표 계산하여 베지어 곡선 그리기
+            requestAnimationFrame(() => {
+                targetSheets.forEach(sheet => drawConnectionsForSheet(sheet));
+            });
+        }
+
+        function formatBold(text) {
+            const idx = text.indexOf(':');
+            if (idx > 0 && idx < 22) {
+                return `<span class="highlighter font-bold text-stone-900">${text.slice(0, idx + 1)}</span>${text.slice(idx + 1)}`;
+            }
+            return text;
+        }
+
+        // 두 요소 사이를 부드러운 S자 베지어 곡선으로 연결하는 함수
+        function createBezierPath(svg, boardRect, elFrom, elTo, side, color, strokeWidth) {
+            if (!elFrom || !elTo) return;
+            const r1 = elFrom.getBoundingClientRect();
+            const r2 = elTo.getBoundingClientRect();
+
+            // 현재 줌 배율 보정
+            const scale = currentZoom;
+            const x1 = ((side === 'L' ? r1.left : r1.right) - boardRect.left) / scale;
+            const y1 = ((r1.top + r1.height / 2) - boardRect.top) / scale;
+            const x2 = ((side === 'L' ? r2.right : r2.left) - boardRect.left) / scale;
+            const y2 = ((r2.top + r2.height / 2) - boardRect.top) / scale;
+
+            const dx = Math.abs(x2 - x1) * 0.52;
+            const cx1 = side === 'L' ? x1 - dx : x1 + dx;
+            const cx2 = side === 'L' ? x2 + dx : x2 - dx;
+
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", `M ${x1} ${y1} C ${cx1} ${y1}, ${cx2} ${y2}, ${x2} ${y2}`);
+            path.setAttribute("class", "mm-curve");
+            path.setAttribute("stroke", color);
+            path.setAttribute("stroke-width", strokeWidth);
+            svg.appendChild(path);
+        }
+
+        function drawConnectionsForSheet(sheet) {
+            const board = document.getElementById(`board-${sheet.id}`);
+            const svg = document.getElementById(`svg-${sheet.id}`);
+            const centerEl = document.getElementById(`center-${sheet.id}`);
+            if (!board || !svg || !centerEl) return;
+
+            svg.innerHTML = '';
+            const boardRect = board.getBoundingClientRect();
+
+            // 좌측 브랜치 연결선 그리기
+            sheet.left.forEach((main, mIdx) => {
+                const mainEl = document.getElementById(`node-${sheet.id}-L-${mIdx}`);
+                createBezierPath(svg, boardRect, centerEl, mainEl, 'L', main.color, 4.5);
+
+                main.children.forEach((sub, sIdx) => {
+                    const subEl = document.getElementById(`node-${sheet.id}-L-${mIdx}-${sIdx}`);
+                    createBezierPath(svg, boardRect, mainEl, subEl, 'L', main.color, 2.8);
+
+                    sub.leaves.forEach((_, lIdx) => {
+                        const leafEl = document.getElementById(`node-${sheet.id}-L-${mIdx}-${sIdx}-${lIdx}`);
+                        createBezierPath(svg, boardRect, subEl, leafEl, 'L', main.border, 1.6);
+                    });
+                });
+            });
+
+            // 우측 브랜치 연결선 그리기
+            sheet.right.forEach((main, mIdx) => {
+                const mainEl = document.getElementById(`node-${sheet.id}-R-${mIdx}`);
+                createBezierPath(svg, boardRect, centerEl, mainEl, 'R', main.color, 4.5);
+
+                main.children.forEach((sub, sIdx) => {
+                    const subEl = document.getElementById(`node-${sheet.id}-R-${mIdx}-${sIdx}`);
+                    createBezierPath(svg, boardRect, mainEl, subEl, 'R', main.color, 2.8);
+
+                    sub.leaves.forEach((_, lIdx) => {
+                        const leafEl = document.getElementById(`node-${sheet.id}-R-${mIdx}-${sIdx}-${lIdx}`);
+                        createBezierPath(svg, boardRect, subEl, leafEl, 'R', main.border, 1.6);
+                    });
+                });
+            });
+        }
+
+        // 창 크기 변경 시 연결선 재계산
+        window.addEventListener('resize', () => {
+            const targetSheets = showAllMode ? sheetsData : sheetsData.filter(s => s.id === activeSheetId);
+            targetSheets.forEach(sheet => drawConnectionsForSheet(sheet));
+        });
+
+        // 9장 전체를 실제 PDF 파일로 즉시 다운로드하는 함수
+        async function downloadAllAsPDF() {
+            const btn = document.getElementById('btnDownloadPdf');
+            const btnText = document.getElementById('pdfBtnText');
+            const container = document.getElementById('mindmapContainer');
+
+            const prevShowAll = showAllMode;
+            const prevZoom = currentZoom;
+
+            try {
+                btn.disabled = true;
+                btnText.textContent = "PDF 변환 준비 중...";
+
+                // 1. 9장 전체를 100% 배율로 펼쳐서 정확한 연결선 렌더링
+                showAllMode = true;
+                currentZoom = 1.0;
+                container.style.transform = 'scale(1)';
+                document.getElementById('zoomLabel').textContent = '100%';
+                renderTabs();
+                renderMindmaps();
+
+                // 렌더링 및 폰트/곡선 안정화 대기
+                await new Promise(r => setTimeout(r, 450));
+
+                const { jsPDF } = window.jspdf;
+                let pdf = null;
+
+                for (let i = 0; i < sheetsData.length; i++) {
+                    const sheet = sheetsData[i];
+                    btnText.textContent = `PDF 생성 중... (${i + 1} / 9장)`;
+
+                    const boardEl = document.getElementById(`board-${sheet.id}`);
+                    drawConnectionsForSheet(sheet);
+
+                    // 캡처 시 SVG 연결선 크기를 명시적으로 고정해 선 어긋남 방지
+                    const svgEl = document.getElementById(`svg-${sheet.id}`);
+                    const exactW = boardEl.scrollWidth;
+                    const exactH = boardEl.scrollHeight;
+                    svgEl.setAttribute('width', exactW);
+                    svgEl.setAttribute('height', exactH);
+
+                    // 대형 종이(A2/A1 포스터급) 비율로 선명하게 캡처 (scale: 2로 메모리 안정성과 초고화질 균형 확보)
+                    const canvas = await html2canvas(boardEl, {
+                        scale: 2,
+                        width: exactW,
+                        height: exactH,
+                        scrollX: 0,
+                        scrollY: 0,
+                        windowWidth: exactW + 120,
+                        windowHeight: exactH + 120,
+                        backgroundColor: '#fffdf9',
+                        useCORS: true,
+                        logging: false
+                    });
+
+                    // 대형 캔버스 원본 크기(px) 그대로 PDF 페이지 규격 지정해 축소로 인한 글씨 깨짐 방지
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdfPageW = Math.round(exactW * 1.25);
+                    const pdfPageH = Math.round(exactH * 1.25);
+
+                    if (i === 0) {
+                        pdf = new jsPDF({
+                            orientation: pdfPageW >= pdfPageH ? 'landscape' : 'portrait',
+                            unit: 'px',
+                            format: [pdfPageW, pdfPageH],
+                            compress: false
+                        });
+                    } else {
+                        pdf.addPage([pdfPageW, pdfPageH], pdfPageW >= pdfPageH ? 'landscape' : 'portrait');
+                    }
+
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfPageW, pdfPageH, undefined, 'SLOW');
+                }
+
+                pdf.save('음악교육론_9장_대형고화질_마인드맵.pdf');
+                btnText.textContent = "초고화질 저장 완료!";
+            } catch (err) {
+                console.error(err);
+                btnText.textContent = "오류 발생 (다시 시도)";
+            } finally {
+                // 원래 보던 화면 상태로 복구
+                showAllMode = prevShowAll;
+                currentZoom = prevZoom;
+                container.style.transform = `scale(${currentZoom})`;
+                document.getElementById('zoomLabel').textContent = `${Math.round(currentZoom * 100)}%`;
+                document.getElementById('viewModeText').textContent = showAllMode ? "1장씩 집중해서 보기" : "9장 전체 펼쳐보기";
+                renderTabs();
+                renderMindmaps();
+                btn.disabled = false;
+                setTimeout(() => {
+                    btnText.textContent = "9장 전체 PDF 파일 저장";
+                }, 3000);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTabs();
+            renderMindmaps();
+        });
+    </script>
+</body>
+</html>
